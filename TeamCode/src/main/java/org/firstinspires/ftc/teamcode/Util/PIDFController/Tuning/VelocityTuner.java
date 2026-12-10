@@ -25,7 +25,7 @@ public class VelocityTuner extends OpMode {
     private VelocityController vController;
 
     // Ticks Per Rev
-    public static double TicksPerRev = 145.1;
+    public static double TicksPerRev = 28;
 
     // PIDF Parameters
     public static double Kp = 0.0;
@@ -42,8 +42,7 @@ public class VelocityTuner extends OpMode {
     public static int TargetRPM = 0;
 
     // Motor
-    DcMotorEx motor1;
-    DcMotorEx motor2;
+    DcMotorEx motor;
 
     // Velocity Coefficients
     Coefficients.VelocityCoefficients coefficients = new Coefficients.VelocityCoefficients(
@@ -64,14 +63,10 @@ public class VelocityTuner extends OpMode {
 
         vController.setState(CurrentState);
 
-        motor1 = hardwareMap.get(DcMotorEx.class, "launcherLeftMotor");
-        motor2 = hardwareMap.get(DcMotorEx.class, "launcherRightMotor");
+        motor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
 
-        motor1.setDirection(DcMotorSimple.Direction.REVERSE);
-        motor2.setDirection(DcMotorSimple.Direction.FORWARD);
-
-        motor1.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
-        motor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
+        motor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
     }
 
     @Override
@@ -88,16 +83,15 @@ public class VelocityTuner extends OpMode {
 
         vController.setState(CurrentState);
 
-        vController.update((motor1.getVelocity() + motor2.getVelocity()) / 2);
+        vController.update(motor.getVelocity());
 
-        motor1.setPower(vController.getOut());
-        motor2.setPower(vController.getOut());
+        motor.setPower(vController.getOut());
 
         telemetryM.addData("Target Velocity", vController.getReference());
-        telemetryM.addData("Current Velocity 1", motor1.getVelocity());
-        telemetryM.addData("Current Velocity 2", motor2.getVelocity());
+        telemetryM.addData("Current Velocity", motor.getVelocity());
         telemetryM.addLine("");
         telemetryM.addData("Target RPM", vController.getTargetRPM());
+        telemetryM.addData("Current RPM", vController.getCurrentRPM());
         telemetryM.addLine("");
         telemetryM.addData("Controller Out", vController.getOut());
         telemetryM.addData("Controller State", vController.getState());

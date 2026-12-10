@@ -40,10 +40,15 @@ public class PositionController {
     public void setTargetPosition(double target) {
         this.target = target;
         this.reference = target / coefficients.conversionUnit;
+        finished = false;
     }
 
     // Returns the Target
     public double getTargetPosition() { return target; }
+
+    public double getCurrentPosition() {
+        return encoderPosition * coefficients.conversionUnit;
+    }
 
     // Set the controller state
     public void setState(ControllerStates state) { this.state = state; }

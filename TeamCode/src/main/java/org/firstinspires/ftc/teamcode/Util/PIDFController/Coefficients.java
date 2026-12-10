@@ -36,11 +36,11 @@ public class Coefficients {
 
             public LauncherRotationMotorCoefficients() {
                 super(
+                        0.002,
                         0.0,
+                        0.00005,
                         0.0,
-                        0.0,
-                        0.0,
-                        0.0
+                        0.102739726
                 );
             }
         }
@@ -76,10 +76,10 @@ public class Coefficients {
 
             public LauncherMotorCoefficients() {
                 super(
+                        0.00001,
                         0.0,
-                        0.0,
-                        0.0,
-                        0.0
+                        0.000004,
+                        28.0
                 );
             }
         }

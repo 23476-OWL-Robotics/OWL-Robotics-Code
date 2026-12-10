@@ -24,13 +24,13 @@ public class PositionTuner extends OpMode {
     private PositionController pController;
 
     // Conversion Parameters
-    public static double ConversionUnit = 0.011560694;
+    public static double ConversionUnit = 0.102739726;
 
     // PIDF Parameters
-    public static double Kp = 0.007;
+    public static double Kp = 0.002;
     public static double Ki = 0.0;
-    public static double Kd = 0.00001;
-    public static double Kf = 0.01;
+    public static double Kd = 0.0;
+    public static double Kf = 0.0;
 
     // End Velocity Error
     public static int EndPositionError = 15;
@@ -54,8 +54,8 @@ public class PositionTuner extends OpMode {
     public void init() {
         telemetryM = PanelsTelemetry.INSTANCE.getTelemetry();
 
-        motor = hardwareMap.get(DcMotorEx.class, "transferLiftMotor");
-        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        motor = hardwareMap.get(DcMotorEx.class, "launcherRotationMotor");
+        motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         pController = new PositionController(

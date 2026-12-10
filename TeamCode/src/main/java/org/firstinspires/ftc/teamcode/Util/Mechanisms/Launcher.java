@@ -49,7 +49,9 @@ public class Launcher {
     boolean updateNeeded;
 
     final double LauncherIdleSpeed = 1000; // ToDo: Set Optimal Motor Idle Speed
-    final double ServoZero = 0.0;
+    final double ServoZero = 0.08;
+    final double ServoMax = 0.95;
+    final double LeftServoOffset = 0.05;
     final double RotationEndErrorValue = 20;
     final double LauncherEndErrorValue = 50;
 
@@ -58,7 +60,7 @@ public class Launcher {
         hardwareMap = o.hardwareMap;
 
         launcherMotor = hardwareMap.get(DcMotorEx.class, "launcherMotor");
-        rotationMotor = hardwareMap.get(DcMotorEx.class, "rotationMotor");
+        rotationMotor = hardwareMap.get(DcMotorEx.class, "launcherRotationMotor");
 
         launcherMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         rotationMotor.setDirection(DcMotorSimple.Direction.FORWARD);

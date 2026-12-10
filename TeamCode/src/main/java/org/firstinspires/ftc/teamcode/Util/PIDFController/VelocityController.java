@@ -23,6 +23,7 @@ public class VelocityController {
     double target;
     double endErrorValue;
     double maxPower = 1.0;
+    double minPower = 0.01;
     double out;
 
     boolean finished;
@@ -38,11 +39,14 @@ public class VelocityController {
     // Set the target position
     public void setTargetRPM(double target) {
         this.target = target;
-        this.reference = target / coefficients.ticksPerRev;
+        this.reference = (target * coefficients.ticksPerRev) / 60;
     }
 
     // Returns the Target
     public double getTargetRPM() { return target; }
+
+    // Return Current RPM
+    public double getCurrentRPM() { return (velocity * 60) / coefficients.ticksPerRev; }
 
     // Set the controller state
     public void setState(ControllerStates state) { this.state = state; }
@@ -106,7 +110,7 @@ public class VelocityController {
 
         // calculate the motor power
         out += (coefficients.p * error) + (coefficients.i * integralSum) + (coefficients.d * derivative);
-        out = Math.min(out, maxPower);
+        if (out < minPower) out=0; else out = Math.min(out, maxPower);
 
         // save error
         lastError = error;
