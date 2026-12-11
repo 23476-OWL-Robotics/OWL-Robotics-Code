@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.Util.PIDFController.VelocityController;
 import org.firstinspires.ftc.teamcode.Util.Utilities;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.opencv.core.Point;
 
 public class Launcher {
 
@@ -46,6 +47,7 @@ public class Launcher {
 
     Pose robotPose;
 
+    double rotationAngle;
     boolean updateNeeded;
 
     final double LauncherIdleSpeed = 1000; // ToDo: Set Optimal Motor Idle Speed
@@ -54,6 +56,9 @@ public class Launcher {
     final double LeftServoOffset = 0.05;
     final double RotationEndErrorValue = 20;
     final double LauncherEndErrorValue = 50;
+
+    final double MaxRotationAngle = 70;
+    final double MinRotationAngle = -70;
 
     public Launcher(OpMode o) {
 
@@ -149,7 +154,14 @@ public class Launcher {
     }
     private void LauncherActive() {
 
-        if (!WithinLaunchArea()) LauncherIdle();
+        if (!WithinLaunchArea()) {
+            LauncherIdle();
+            updateNeeded = true;
+            return;
+        }
+
+        CalculateRotation();
+        CalculateVelocityAndAngle();
 
         updateNeeded = true;
     }
@@ -158,12 +170,22 @@ public class Launcher {
 
         switch (Utilities.TeamColor) {
             case RED: {
-                if (Utilities.Point_Within_Polygon(robotPose, Utilities.RedNorthLaunchArea) || Utilities.Point_Within_Polygon(robotPose, Utilities.RedSouthLaunchArea)) {
+                if (Utilities.Point_Within_Polygon(robotPose, Utilities.RedNorthLaunchArea)) {
+                    Utilities.Zone = Utilities.LaunchZone.NORTH;
+                    return true;
+                }
+                if (Utilities.Point_Within_Polygon(robotPose, Utilities.RedSouthLaunchArea)) {
+                    Utilities.Zone = Utilities.LaunchZone.SOUTH;
                     return true;
                 }
             } break;
             case BLUE: {
-                if (Utilities.Point_Within_Polygon(robotPose, Utilities.BlueNorthLaunchArea) || Utilities.Point_Within_Polygon(robotPose, Utilities.BlueSouthLaunchArea)) {
+                if (Utilities.Point_Within_Polygon(robotPose, Utilities.BlueNorthLaunchArea)) {
+                    Utilities.Zone = Utilities.LaunchZone.SOUTH;
+                    return true;
+                }
+                if (Utilities.Point_Within_Polygon(robotPose, Utilities.BlueSouthLaunchArea)) {
+                    Utilities.Zone = Utilities.LaunchZone.SOUTH;
                     return true;
                 }
             } break;
@@ -173,7 +195,37 @@ public class Launcher {
     }
 
     private void CalculateRotation() {
+        Point bucket = Utilities.GetCurrentBucketLocation();
 
+        // Rotation angle;
+        double a = 0;
+
+        // Robot distance from goal
+        double x, y;
+        x = robotPose.x() - bucket.x;
+        y = robotPose.y() - bucket.y;
+
+        // Find theta using atan trig math
+        double theta = Math.toDegrees(Math.atan(y / x));
+
+        // Adjust the robot angle to be between -180 and 180
+        double robotAngle = Math.toDegrees(robotPose.heading());
+        if (robotAngle > 180) {robotAngle =  robotAngle - 360; };
+
+        // Set a based on the zone that the robot is in
+        switch (Utilities.Zone) {
+            case NORTH: {
+                a = theta - (robotAngle - 180);
+            } break;
+            case SOUTH: {
+                a = theta - robotAngle;
+            } break;
+        }
+
+        if (a > MaxRotationAngle) a = MaxRotationAngle;
+        if (a < MinRotationAngle) a = MinRotationAngle;
+
+        rotationAngle = a;
     }
 
     private void CalculateVelocityAndAngle() {

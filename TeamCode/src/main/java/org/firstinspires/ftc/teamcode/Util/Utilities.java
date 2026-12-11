@@ -18,8 +18,14 @@ public class Utilities {
         BLUE
     }
 
+    public enum LaunchZone {
+        NORTH,
+        SOUTH
+    }
+
     // Global Variables (These will change between matches)
     public static TeamColor TeamColor;
+    public static LaunchZone Zone;
     public static Pose RobotPose;
 
     // Final Variables (These do not change)
@@ -44,12 +50,29 @@ public class Utilities {
             new Point(144, 144)
     );
 
-    public static final Point RedBuketNorthLocation = new Point(60, 84);
-    public static final Point RedBucketSouthLocation = new Point(60, 60);
-    public static final Point BlueBuketNorthLocation = new Point(84, 84);
-    public static final Point BlueBucketSouthLocation = new Point(84, 60);
+    public static final Point RedNorthBucketLocation = new Point(60, 84);
+    public static final Point RedSouthBucketLocation = new Point(60, 60);
+    public static final Point BlueNorthBucketLocation = new Point(84, 84);
+    public static final Point BlueSouthBucketLocation = new Point(84, 60);
 
     public static final double BucketHeight = 60.0;
+
+    public static Point GetCurrentBucketLocation() {
+        Point value = new Point(0, 0);
+
+        switch (TeamColor) {
+            case RED: {
+                if (Zone == LaunchZone.NORTH) value = RedNorthBucketLocation;
+                else value = RedSouthBucketLocation;
+            } break;
+            case BLUE: {
+                if (Zone == LaunchZone.NORTH) value = BlueNorthBucketLocation;
+                else value = BlueSouthBucketLocation;
+            } break;
+        }
+
+        return value;
+    }
 
     // Universal Functions
 
