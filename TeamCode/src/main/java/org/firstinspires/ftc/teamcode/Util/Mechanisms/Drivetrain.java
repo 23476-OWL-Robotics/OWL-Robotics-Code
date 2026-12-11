@@ -98,8 +98,9 @@ public class Drivetrain {
     }
 
     public void Telemetry(Telemetry telemetry) {
-        telemetry.addData("X", x);
-        telemetry.addData("Y", y);
+        telemetry.addLine("---Drivetrain Info---");
+        telemetry.addData("X-Stick", x);
+        telemetry.addData("Y-Stick", y);
         telemetry.addData("Turn", turn);
     }
 }

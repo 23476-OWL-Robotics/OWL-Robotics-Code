@@ -30,8 +30,8 @@ public class Launcher {
     DcMotorEx launcherMotor;
     DcMotorEx rotationMotor;
 
-    Servo leftLaunchAngleServo;
-    Servo rightLaunchAngleServo;
+    Servo leftLauncherServo;
+    Servo rightLauncherServo;
 
     LauncherState state;
 
@@ -45,7 +45,9 @@ public class Launcher {
     double launchAngle; // In Degrees
     double launchMotorRPM;
     double angleServoPosition;
+    double theta;
 
+    boolean inLaunchArea;
     boolean updateNeeded;
     boolean isReady;
 
@@ -54,15 +56,15 @@ public class Launcher {
     final double WheelDiameter = 2.8346;
     final double GravityConstant = 386.2205; // in/sec
 
-    final double LauncherIdleSpeed = 2500; // ToDo: Set Optimal Motor Idle Speed
+    final double LauncherIdleSpeed = 2500;
     final double ServoZero = 0.08;
     final double ServoMax = 0.95;
     final double LeftServoOffset = 0.05;
     final double RotationEndErrorValue = 20;
-    final double LauncherEndErrorValue = 50;
+    final double LauncherEndErrorValue = 200;
 
-    final double MaxRotationAngle = 70;
-    final double MinRotationAngle = -70;
+    final double MaxRotationAngle = 75;
+    final double MinRotationAngle = -75;
 
     public Launcher(OpMode o) {
 
@@ -75,15 +77,22 @@ public class Launcher {
         rotationMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         launcherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        launcherMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        rotationMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        leftLaunchAngleServo = hardwareMap.get(Servo.class, "leftLaunchAngleServo");
-        rightLaunchAngleServo = hardwareMap.get(Servo.class, "rightLaunchAngleServo");
+        launcherMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rotationMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        Utilities.Set_PWM_Range(leftLaunchAngleServo, new PwmControl.PwmRange(500, 2500));
-        Utilities.Set_PWM_Range(rightLaunchAngleServo, new PwmControl.PwmRange(500, 2500));
+        leftLauncherServo = hardwareMap.get(Servo.class, "leftLauncherServo");
+        rightLauncherServo = hardwareMap.get(Servo.class, "rightLauncherServo");
+
+        leftLauncherServo.setDirection(Servo.Direction.REVERSE);
+        rightLauncherServo.setDirection(Servo.Direction.FORWARD);
+
+        Utilities.Set_PWM_Range(leftLauncherServo, new PwmControl.PwmRange(500, 2000));
+        Utilities.Set_PWM_Range(rightLauncherServo, new PwmControl.PwmRange(500, 2500));
 
         pController = new PositionController(new Coefficients.PositionCoefficients.LauncherRotationMotorCoefficients(), RotationEndErrorValue);
+        pController.setMaxPower(0.9);
         vController = new VelocityController(new Coefficients.VelocityCoefficients.LauncherMotorCoefficients(), LauncherEndErrorValue);
     }
 
@@ -130,21 +139,28 @@ public class Launcher {
     }
     public LauncherState GetLauncherState() { return state; }
 
-    public boolean IsReady() { return isReady; };
+    public boolean IsReady() {
+        isReady = inLaunchArea && pController.isFinished() && vController.isFinished();
+        return isReady;
+    }
 
     public void Telemetry(Telemetry telemetry) {
         telemetry.addLine("---Launch Info---");
-        telemetry.addData("Is Ready", isReady);
+        telemetry.addData("Within Launch Area", inLaunchArea);
+        telemetry.addData("Is Ready", IsReady());
         telemetry.addData("Launch Velocity", launchVelocity);
         telemetry.addData("Launch Angle", launchAngle);
+        telemetry.addData("Launch Angle Theta", theta);
         telemetry.addData("Rotation Angle", rotationAngle);
         telemetry.addLine("---Motor Info---");
         telemetry.addData("Target RPM", launchMotorRPM);
         telemetry.addData("Current RPM", vController.getCurrentRPM());
         telemetry.addData("Current Velocity", launcherMotor.getVelocity());
+        telemetry.addData("Controller Finished", vController.isFinished());
         telemetry.addLine("---Rotation Info---");
         telemetry.addData("Target Angle", rotationAngle);
         telemetry.addData("Current Angle", pController.getCurrentPosition());
+        telemetry.addData("Controller Finished", pController.isFinished());
     }
 
     private void LauncherStop() {
@@ -158,7 +174,7 @@ public class Launcher {
     }
     private void LauncherIdle() {
         pController.setTargetPosition(0);
-        vController.setTargetRPM(LauncherIdleSpeed);
+        vController.setTargetRPM(0);
 
         setLaunchServoPositions(ServoZero);
 
@@ -168,7 +184,8 @@ public class Launcher {
     private void LauncherActive() {
 
         // If we are not within a launch area, return
-        if (!WithinLaunchArea()) {
+        inLaunchArea = WithinLaunchArea();
+        if (!inLaunchArea) {
             LauncherIdle();
             updateNeeded = true;
             return;
@@ -193,13 +210,11 @@ public class Launcher {
         setLaunchServoPositions(angleServoPosition);
 
         updateNeeded = true;
-
-        if (pController.isFinished() && vController.isFinished()) isReady = true;
     }
 
     private void setLaunchServoPositions(double p) {
-        leftLaunchAngleServo.setPosition(p + LeftServoOffset);
-        rightLaunchAngleServo.setPosition(p);
+        leftLauncherServo.setPosition(p + LeftServoOffset);
+        rightLauncherServo.setPosition(p);
     }
 
     private boolean WithinLaunchArea() {
@@ -217,7 +232,7 @@ public class Launcher {
             } break;
             case BLUE: {
                 if (Utilities.Point_Within_Polygon(robotPose, Utilities.BlueNorthLaunchArea)) {
-                    Utilities.Zone = Utilities.LaunchZone.SOUTH;
+                    Utilities.Zone = Utilities.LaunchZone.NORTH;
                     return true;
                 }
                 if (Utilities.Point_Within_Polygon(robotPose, Utilities.BlueSouthLaunchArea)) {
@@ -242,21 +257,22 @@ public class Launcher {
         y = robotPose.y() - bucket.y;
 
         // Find theta using atan trig math
-        double theta = Math.toDegrees(Math.atan(y / x));
+        double theta = Math.toDegrees(Math.atan(x / y));
 
         // Adjust the robot angle to be between -180 and 180
         double robotAngle = Math.toDegrees(robotPose.heading());
-        if (robotAngle > 180) {robotAngle =  robotAngle - 360; };
 
         // Set a based on the zone that the robot is in
         switch (Utilities.Zone) {
             case NORTH: {
-                a = theta - (robotAngle - 180);
+                a = theta + (robotAngle - 270);
             } break;
             case SOUTH: {
-                a = theta - robotAngle;
+                a = theta + (robotAngle - 90);
             } break;
         }
+
+        this.theta = theta;
 
         if (a > MaxRotationAngle) a = MaxRotationAngle;
         if (a < MinRotationAngle) a = MinRotationAngle;
@@ -283,10 +299,13 @@ public class Launcher {
         double quad = (Math.pow(v, 2) + Math.sqrt(rad)) / (GravityConstant * distance);
 
         // 75 is the launchers min angle, the atan finds the absolute angle, so we need to subtract the min angle to get the wanted angle
-        double a = 75 - Math.atan(quad);
+        double a = 75 - (Math.atan(quad) * (180 / Math.PI));
 
         // Set the Global Variables to the found values
         launchVelocity = v;
         launchAngle = a;
+
+        if (Double.isNaN(launchAngle)) launchAngle = 0;
+        if (Double.isNaN(launchAngle)) launchVelocity = LauncherIdleSpeed;
     }
 }

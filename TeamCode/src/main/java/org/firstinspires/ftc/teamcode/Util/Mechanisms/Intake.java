@@ -17,7 +17,7 @@ public class Intake {
 
     IntakeState state;
 
-    final double IntakeRunningSpeed = 0.8; // ToDo: Set Optimal Intake Speed
+    final double IntakeRunningSpeed = 0.6; // ToDo: Set Optimal Intake Speed
     final double IntakeStopSpeed = 0.0;
     final double IntakeReverseSpeed = -0.5; // ToDo: Set Optimal Intake Reverse Speed
 

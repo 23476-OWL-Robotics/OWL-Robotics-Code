@@ -23,10 +23,18 @@ public class Utilities {
         SOUTH
     }
 
+    public enum RobotStates {
+        INTAKE,
+        LAUNCH_HOLD,
+        LAUNCH,
+        CLEAR,
+        HOLD,
+        END
+    }
+
     // Global Variables (These will change between matches)
     public static TeamColor TeamColor;
     public static LaunchZone Zone;
-    public static Pose RobotPose;
 
     // Final Variables (These do not change)
     public static final List<Point> RedSouthLaunchArea = Arrays.asList(
