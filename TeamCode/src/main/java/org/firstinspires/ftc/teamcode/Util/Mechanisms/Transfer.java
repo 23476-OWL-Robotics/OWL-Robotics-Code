@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Util.Mechanisms;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -14,6 +15,9 @@ public class Transfer {
     }
 
     DcMotorEx transferMotor;
+
+    CRServo frontTransferServo;
+    CRServo backTransferServo;
 
     Intake.IntakeState state;
 

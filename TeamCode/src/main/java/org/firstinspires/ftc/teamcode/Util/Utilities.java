@@ -55,7 +55,7 @@ public class Utilities {
     public static final Point BlueNorthBucketLocation = new Point(84, 84);
     public static final Point BlueSouthBucketLocation = new Point(84, 60);
 
-    public static final double BucketHeight = 60.0;
+    public static final double BucketHeight = 48.0;
 
     public static Point GetCurrentBucketLocation() {
         Point value = new Point(0, 0);
