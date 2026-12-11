@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Util;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoControllerEx;
@@ -54,6 +55,10 @@ public class Utilities {
 
     // Sets the PWM Range of a servo
     public static void Set_PWM_Range(Servo servo, PwmControl.PwmRange range) {
+        ServoControllerEx controllerEx = (ServoControllerEx) servo.getController();
+        controllerEx.setServoPwmRange(servo.getPortNumber(), range);
+    }
+    public static void Set_PWM_Range(CRServo servo, PwmControl.PwmRange range) {
         ServoControllerEx controllerEx = (ServoControllerEx) servo.getController();
         controllerEx.setServoPwmRange(servo.getPortNumber(), range);
     }

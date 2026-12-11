@@ -5,6 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -34,8 +35,12 @@ public class Testing extends OpMode {
     Servo leftLaunchServo;
     Servo rightLaunchServo;
 
+    CRServo frontTransferServo;
+    CRServo backTransferServo;
+
     public static double LaunchRPM = 0.0;
-    public static double TransferSpeed = 0.0;
+    public static double TransferMotorSpeed = 0.0;
+    public static double TransferServoSpeed = 0.0;
     public static double ServoPosition = 0.08;
     public static double LeftServoOffset = 0.05;
     public static double RotationPosition = 0;
@@ -61,7 +66,13 @@ public class Testing extends OpMode {
         rightLaunchServo = hardwareMap.get(Servo.class, "rightLauncherServo");
         leftLaunchServo.setDirection(Servo.Direction.REVERSE);
 
+        frontTransferServo = hardwareMap.get(CRServo.class, "frontTransferServo");
+        backTransferServo = hardwareMap.get(CRServo.class, "backTransferServo");
+
         Utilities.Set_PWM_Range(leftLaunchServo, new PwmControl.PwmRange(500, 2000));
+        Utilities.Set_PWM_Range(rightLaunchServo, new PwmControl.PwmRange(500, 2500));
+
+        Utilities.Set_PWM_Range(leftLaunchServo, new PwmControl.PwmRange(500, 2500));
         Utilities.Set_PWM_Range(rightLaunchServo, new PwmControl.PwmRange(500, 2500));
 
         vController = new VelocityController(
@@ -90,7 +101,11 @@ public class Testing extends OpMode {
         pController.update(launcherRotationMotor.getCurrentPosition());
         launcherRotationMotor.setPower(pController.getOut());
 
-        transferMotor.setPower(TransferSpeed);
+        transferMotor.setPower(TransferMotorSpeed);
+
+        frontTransferServo.setPower(TransferServoSpeed);
+        backTransferServo.setPower(TransferServoSpeed);
+
         leftLaunchServo.setPosition(ServoPosition + LeftServoOffset);
         rightLaunchServo.setPosition(ServoPosition);
 
