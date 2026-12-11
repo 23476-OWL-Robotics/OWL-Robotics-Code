@@ -85,9 +85,13 @@ public class Red extends OpMode {
         if (mappings.ClearRobotButton()) {
             robotState = Utilities.RobotStates.CLEAR;
             updateNeeded = true;
-            OpModeUpdate();
             return;
-        } else robotState = oldState;
+        }
+
+        if (robotState == Utilities.RobotStates.LAUNCH_HOLD) {
+            if (launcher.IsReady()) lights.SetColor(Lights.LightColors.GREEN);
+            else lights.SetColor(Lights.LightColors.YELLOW);
+        }
 
         if (mappings.StateSwapButton() && robotState == Utilities.RobotStates.INTAKE && swapTimer.milliseconds() > 1000) {
             robotState = Utilities.RobotStates.LAUNCH_HOLD;
@@ -104,7 +108,7 @@ public class Red extends OpMode {
             updateNeeded = true;
             launchTimer.reset();
         }
-        if (robotState == Utilities.RobotStates.LAUNCH && launchTimer.milliseconds() > 5000) {
+        if (robotState == Utilities.RobotStates.LAUNCH && launchTimer.milliseconds() > 4000) {
             robotState = Utilities.RobotStates.INTAKE;
             updateNeeded = true;
         }
@@ -163,17 +167,16 @@ public class Red extends OpMode {
         launcher.SetLauncherState(Launcher.LauncherState.IDLE);
     }
     private void LaunchHold() {
+        lights.SetColor(Lights.LightColors.YELLOW);
         intake.SetIntakeState(Intake.IntakeState.STOP);
         transfer.SetTransferState(Transfer.TransferState.STOP);
         launcher.SetLauncherState(Launcher.LauncherState.ACTIVE);
-
-        if (launcher.IsReady()) lights.SetColor(Lights.LightColors.GREEN);
-        else lights.SetColor(Lights.LightColors.YELLOW);
-
     }
     private void Launch() {
-
-
+        lights.SetColor(Lights.LightColors.GREEN);
+        intake.SetIntakeState(Intake.IntakeState.FORWARD);
+        transfer.SetTransferState(Transfer.TransferState.LAUNCH);
+        launcher.SetLauncherState(Launcher.LauncherState.ACTIVE);
     }
     private void Clear() {
         lights.SetColor(Lights.LightColors.RED);

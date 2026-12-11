@@ -26,7 +26,7 @@ public class Transfer {
 
     TransferState state;
 
-    final double TransferMotorIntakeSpeed = 0.4;
+    final double TransferMotorIntakeSpeed = 0.6;
     final double TransferMotorLaunchSpeed = 0.8;
     final double TransferMotorReverseSpeed = -0.8;
 

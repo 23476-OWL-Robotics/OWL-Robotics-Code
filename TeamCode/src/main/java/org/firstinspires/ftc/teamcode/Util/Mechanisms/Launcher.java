@@ -61,7 +61,7 @@ public class Launcher {
     final double ServoMax = 0.95;
     final double LeftServoOffset = 0.05;
     final double RotationEndErrorValue = 20;
-    final double LauncherEndErrorValue = 200;
+    final double LauncherEndErrorValue = 100;
 
     final double MaxRotationAngle = 75;
     final double MinRotationAngle = -75;
@@ -176,9 +176,12 @@ public class Launcher {
         pController.setTargetPosition(0);
         vController.setTargetRPM(0);
 
+        pController.setState(ControllerStates.RUN);
+        vController.setState(ControllerStates.RUN);
+
         setLaunchServoPositions(ServoZero);
 
-        updateNeeded = false;
+        updateNeeded = true;
         isReady = false;
     }
     private void LauncherActive() {
@@ -302,7 +305,7 @@ public class Launcher {
         double a = 75 - (Math.atan(quad) * (180 / Math.PI));
 
         // Set the Global Variables to the found values
-        launchVelocity = v;
+        launchVelocity = v - 10;
         launchAngle = a;
 
         if (Double.isNaN(launchAngle)) launchAngle = 0;

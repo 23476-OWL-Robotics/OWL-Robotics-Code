@@ -41,8 +41,8 @@ public class Lights {
                 rightLED.setPosition(0.500);
             } break;
             case RED: {
-                leftLED.setPosition(0.277);
-                rightLED.setPosition(0.277);
+                leftLED.setPosition(0.3);
+                rightLED.setPosition(0.3);
             } break;
             case PURPLE: {
                 leftLED.setPosition(0.7);
