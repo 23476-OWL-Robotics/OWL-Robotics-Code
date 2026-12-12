@@ -21,7 +21,7 @@ public class RedSouth extends OpMode {
 
     final Pose startPose = new Pose(9, 16.5, Math.toDegrees(0));
     final Pose controlPoint = new Pose(34, 49);
-    final Pose parkPose = new Pose(14, 94, 180);
+    final Pose parkPose = new Pose(14, 94, 0);
 
     final Path park = Paths.curve(startPose, controlPoint, parkPose).linear(startPose.heading(), parkPose.heading());
 
