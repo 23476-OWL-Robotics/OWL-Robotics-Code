@@ -190,6 +190,7 @@ public class Launcher {
         inLaunchArea = WithinLaunchArea();
         if (!inLaunchArea) {
             LauncherIdle();
+            vController.setTargetRPM(LauncherIdleSpeed);
             updateNeeded = true;
             return;
         }
