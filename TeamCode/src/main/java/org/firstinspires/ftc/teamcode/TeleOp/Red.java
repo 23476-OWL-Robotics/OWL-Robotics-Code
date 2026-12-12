@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.Util.Utilities;
 @TeleOp
 public class Red extends OpMode {
 
-    public static Pose StartPose = new Pose(8, 16.5, Math.toRadians(0));
+    public static Pose StartPose = new Pose(9, 16.5, Math.toDegrees(0));
 
     Drivetrain drivetrain;
     Intake intake;
